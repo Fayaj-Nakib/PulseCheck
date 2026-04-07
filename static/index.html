@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulse Check</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      background: #1e293b;
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+    nav h1 { font-size: 18px; color: #38bdf8; font-weight: 700; }
+    nav span { font-size: 14px; color: #94a3b8; }
+    #logoutBtn {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      display: none;
+    }
+
+    /* AUTH */
+    #authSection {
+      max-width: 400px;
+      margin: 80px auto;
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 32px;
+      border: 1px solid #334155;
+    }
+    #authSection h2 { font-size: 22px; margin-bottom: 24px; color: #f1f5f9; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+    .tab {
+      flex: 1; padding: 8px; border: none; border-radius: 6px;
+      cursor: pointer; font-size: 14px; font-weight: 600;
+      background: #334155; color: #94a3b8;
+    }
+    .tab.active { background: #38bdf8; color: #0f172a; }
+
+    input, select {
+      width: 100%; padding: 10px 14px; margin-bottom: 14px;
+      background: #0f172a; border: 1px solid #334155;
+      border-radius: 6px; color: #e2e8f0; font-size: 14px;
+    }
+    input:focus, select:focus { outline: none; border-color: #38bdf8; }
+
+    .btn-primary {
+      width: 100%; padding: 11px; background: #38bdf8;
+      color: #0f172a; border: none; border-radius: 6px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:hover { background: #7dd3fc; }
+
+    /* DASHBOARD */
+    #dashboard { display: none; padding: 32px; max-width: 1100px; margin: 0 auto; }
+
+    /* STATS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+    }
+    .stat-card .value { font-size: 32px; font-weight: 800; color: #38bdf8; }
+    .stat-card .label { font-size: 12px; color: #94a3b8; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-card.success .value { color: #4ade80; }
+    .stat-card.danger .value { color: #f87171; }
+
+    /* SECTIONS */
+    .section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px;
+    }
+    .section-header h2 { font-size: 16px; font-weight: 700; color: #f1f5f9; }
+
+    /* CREATE TASK FORM */
+    #createForm {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 32px;
+      display: none;
+    }
+    #createForm h3 { font-size: 15px; margin-bottom: 16px; color: #f1f5f9; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn-sm {
+      padding: 7px 14px; border: none; border-radius: 6px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-new { background: #38bdf8; color: #0f172a; }
+    .btn-cancel { background: #334155; color: #e2e8f0; margin-left: 8px; }
+    .btn-submit { background: #4ade80; color: #0f172a; margin-top: 4px; padding: 10px 20px; border: none; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+    /* TASK LIST */
+    .task-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .task-card .task-info h3 { font-size: 15px; font-weight: 600; color: #f1f5f9; }
+    .task-card .task-info p { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 4px;
+      font-size: 11px; font-weight: 600; margin-left: 8px;
+    }
+    .badge-ping { background: #1e40af; color: #93c5fd; }
+    .badge-weather { background: #064e3b; color: #6ee7b7; }
+    .badge-cleanup { background: #4c1d95; color: #c4b5fd; }
+    .badge-active { background: #14532d; color: #4ade80; }
+    .badge-inactive { background: #450a0a; color: #f87171; }
+
+    .task-actions { display: flex; gap: 8px; }
+    .btn-run { background: #4ade80; color: #0f172a; }
+    .btn-delete { background: #ef4444; color: white; }
+
+    /* LOGS */
+    #logsSection { margin-top: 32px; }
+    .log-item {
+      background: #1e293b;
+      border-left: 3px solid #334155;
+      border-radius: 0 8px 8px 0;
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .log-item.success { border-left-color: #4ade80; }
+    .log-item.failed { border-left-color: #ef4444; }
+    .log-item .log-meta { color: #64748b; font-size: 11px; margin-top: 4px; }
+
+    /* TOAST */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: #1e293b; border: 1px solid #334155;
+      padding: 12px 20px; border-radius: 8px;
+      font-size: 14px; display: none;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      z-index: 999;
+    }
+    #toast.success { border-color: #4ade80; color: #4ade80; }
+    #toast.error { border-color: #f87171; color: #f87171; }
+
+    .empty { text-align: center; color: #475569; padding: 40px; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <h1>⚡ Pulse Check</h1>
+  <span id="navUser"></span>
+  <button id="logoutBtn" onclick="logout()">Logout</button>
+</nav>
+
+<!-- AUTH -->
+<div id="authSection">
+  <h2>Welcome back</h2>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('login')">Login</button>
+    <button class="tab" onclick="switchTab('register')">Register</button>
+  </div>
+
+  <div id="loginForm">
+    <input id="loginUsername" type="text" placeholder="Username" />
+    <input id="loginPassword" type="password" placeholder="Password" />
+    <button class="btn-primary" onclick="login()">Login</button>
+  </div>
+
+  <div id="registerForm" style="display:none">
+    <input id="regUsername" type="text" placeholder="Username" />
+    <input id="regEmail" type="email" placeholder="Email" />
+    <input id="regPassword" type="password" placeholder="Password" />
+    <button class="btn-primary" onclick="register()">Create Account</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card"><div class="value" id="statTotal">0</div><div class="label">Total Tasks</div></div>
+    <div class="stat-card"><div class="value" id="statActive">0</div><div class="label">Active Tasks</div></div>
+    <div class="stat-card"><div class="value" id="statExec">0</div><div class="label">Executions</div></div>
+    <div class="stat-card success"><div class="value" id="statSuccess">0</div><div class="label">Successful</div></div>
+    <div class="stat-card danger"><div class="value" id="statFailed">0</div><div class="label">Failed</div></div>
+  </div>
+
+  <!-- Tasks -->
+  <div class="section-header">
+    <h2>My Tasks</h2>
+    <div>
+      <button class="btn-sm btn-new" onclick="toggleCreateForm()">+ New Task</button>
+      <button class="btn-sm btn-cancel" onclick="loadAll()">↻ Refresh</button>
+    </div>
+  </div>
+
+  <!-- Create Form -->
+  <div id="createForm">
+    <h3>Create New Task</h3>
+    <div class="form-row">
+      <input id="taskName" type="text" placeholder="Task name" />
+      <select id="taskType" onchange="toggleTarget()">
+        <option value="http_ping">HTTP Ping</option>
+        <option value="weather_fetch">Weather Fetch</option>
+        <option value="cleanup">Cleanup</option>
+      </select>
+    </div>
+    <input id="taskTarget" type="text" placeholder="Target URL (e.g. https://google.com)" />
+    <div class="form-row">
+      <input id="taskDesc" type="text" placeholder="Description (optional)" />
+      <select id="scheduleType" onchange="toggleSchedule()">
+        <option value="interval">Interval (seconds)</option>
+        <option value="cron">Cron Expression</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <input id="taskInterval" type="number" placeholder="Interval in seconds (e.g. 3600)" value="3600" />
+      <input id="taskCron" type="text" placeholder='Cron (e.g. "0 9 * * 1-5" = weekdays 9am)' style="display:none" />
+    </div>
+    <input id="taskAlertEmail" type="text" placeholder="Alert emails on failure, comma-separated (e.g. a@x.com, b@x.com)" />
+    <button class="btn-submit" onclick="createTask()">Create Task</button>
+    <button class="btn-sm btn-cancel" onclick="toggleCreateForm()">Cancel</button>
+  </div>
+
+  <div id="taskList"></div>
+
+  <!-- Recent Logs -->
+  <div id="logsSection">
+    <div class="section-header" style="margin-top:32px">
+      <h2>Recent Execution Logs</h2>
+    </div>
+    <div id="logList"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const API = 'http://127.0.0.1:8000';
+  let token = localStorage.getItem('token');
+  let currentUser = localStorage.getItem('username');
+
+  if (token) showDashboard();
+
+  // --- AUTH ---
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+  }
+
+  async function login() {
+    const username = document.getElementById('loginUsername').value;
+    const password = document.getElementById('loginPassword').value;
+    const body = new URLSearchParams({ username, password });
+    const res = await fetch(`${API}/auth/login`, { method: 'POST', body });
+    const data = await res.json();
+    if (!res.ok) return toast(data.detail || 'Login failed', 'error');
+    token = data.access_token;
+    currentUser = username;
+    localStorage.setItem('token', token);
+    localStorage.setItem('username', username);
+    showDashboard();
+  }
+
+  async function register() {
+    const username = document.getElementById('regUsername').value;
+    const email = document.getElementById('regEmail').value;
+    const password = document.getElementById('regPassword').value;
+    const res = await fetch(`${API}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) return toast(data.detail || 'Registration failed', 'error');
+    toast('Account created! Please login.', 'success');
+    switchTab('login');
+  }
+
+  function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('username');
+    token = null;
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('authSection').style.display = 'block';
+    document.getElementById('logoutBtn').style.display = 'none';
+    document.getElementById('navUser').textContent = '';
+  }
+
+  function showDashboard() {
+    document.getElementById('authSection').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    document.getElementById('logoutBtn').style.display = 'inline-block';
+    document.getElementById('navUser').textContent = `👤 ${currentUser}`;
+    loadAll();
+  }
+
+  function headers() {
+    return { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+  }
+
+  // --- LOAD ---
+  async function loadAll() {
+    await Promise.all([loadStats(), loadTasks()]);
+  }
+
+  async function loadStats() {
+    const res = await fetch(`${API}/stats/`, { headers: headers() });
+    if (!res.ok) return;
+    const d = await res.json();
+    document.getElementById('statTotal').textContent = d.total_tasks;
+    document.getElementById('statActive').textContent = d.active_tasks;
+    document.getElementById('statExec').textContent = d.total_executions;
+    document.getElementById('statSuccess').textContent = d.successful_executions;
+    document.getElementById('statFailed').textContent = d.failed_executions;
+
+    const logList = document.getElementById('logList');
+    if (!d.recent_logs.length) {
+      logList.innerHTML = '<div class="empty">No executions yet. Run a task to see logs.</div>';
+      return;
+    }
+    logList.innerHTML = d.recent_logs.map(l => `
+      <div class="log-item ${l.status}">
+        <div>${l.message}</div>
+        <div class="log-meta">${l.status.toUpperCase()} · ${new Date(l.executed_at).toLocaleString()}</div>
+      </div>
+    `).join('');
+  }
+
+  async function loadTasks() {
+    const res = await fetch(`${API}/tasks/`, { headers: headers() });
+    if (!res.ok) return;
+    const tasks = await res.json();
+    const list = document.getElementById('taskList');
+    if (!tasks.length) {
+      list.innerHTML = '<div class="empty">No tasks yet. Create your first task.</div>';
+      return;
+    }
+    list.innerHTML = tasks.map(t => `
+      <div class="task-card">
+        <div class="task-info">
+          <h3>
+            ${t.name}
+            <span class="badge badge-${t.task_type === 'http_ping' ? 'ping' : t.task_type === 'weather_fetch' ? 'weather' : 'cleanup'}">${t.task_type}</span>
+            <span class="badge ${t.is_active ? 'badge-active' : 'badge-inactive'}">${t.is_active ? 'Active' : 'Inactive'}</span>
+          </h3>
+          <p>
+            ${t.description || (t.target ? t.target : 'No description')}
+            · ${t.schedule_type === 'cron' ? `cron: <code>${t.cron_expression}</code>` : `every ${formatInterval(t.interval_seconds)}`}
+            ${t.alert_email ? `· <span style="color:#fbbf24">⚠ alert → ${t.alert_email}</span>` : ''}
+          </p>
+        </div>
+        <div class="task-actions">
+          <button class="btn-sm btn-run" onclick="runTask(${t.id})">▶ Run</button>
+          <button class="btn-sm btn-delete" onclick="deleteTask(${t.id})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // --- TASKS ---
+  function toggleCreateForm() {
+    const f = document.getElementById('createForm');
+    f.style.display = f.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function toggleTarget() {
+    const type = document.getElementById('taskType').value;
+    document.getElementById('taskTarget').style.display = type === 'http_ping' ? 'block' : 'none';
+  }
+
+  function toggleSchedule() {
+    const type = document.getElementById('scheduleType').value;
+    document.getElementById('taskInterval').style.display = type === 'interval' ? 'block' : 'none';
+    document.getElementById('taskCron').style.display = type === 'cron' ? 'block' : 'none';
+  }
+
+  async function createTask() {
+    const scheduleType = document.getElementById('scheduleType').value;
+    const body = {
+      name: document.getElementById('taskName').value,
+      description: document.getElementById('taskDesc').value || null,
+      task_type: document.getElementById('taskType').value,
+      target: document.getElementById('taskTarget').value || null,
+      schedule_type: scheduleType,
+      interval_seconds: scheduleType === 'interval' ? (parseInt(document.getElementById('taskInterval').value) || 3600) : null,
+      cron_expression: scheduleType === 'cron' ? document.getElementById('taskCron').value || null : null,
+      alert_email: document.getElementById('taskAlertEmail').value || null,
+    };
+    if (!body.name) return toast('Task name is required', 'error');
+    const res = await fetch(`${API}/tasks/`, { method: 'POST', headers: headers(), body: JSON.stringify(body) });
+    const data = await res.json();
+    if (!res.ok) return toast(data.detail || 'Failed to create task', 'error');
+    toast(`Task "${data.name}" created!`, 'success');
+    document.getElementById('createForm').style.display = 'none';
+    loadAll();
+  }
+
+  async function runTask(id) {
+    const res = await fetch(`${API}/tasks/${id}/run`, { method: 'POST', headers: headers() });
+    const data = await res.json();
+    if (!res.ok) return toast(data.detail || 'Run failed', 'error');
+    toast(data.message, data.status === 'success' ? 'success' : 'error');
+    loadAll();
+  }
+
+  async function deleteTask(id) {
+    if (!confirm('Delete this task?')) return;
+    const res = await fetch(`${API}/tasks/${id}`, { method: 'DELETE', headers: headers() });
+    if (!res.ok) return toast('Delete failed', 'error');
+    toast('Task deleted', 'success');
+    loadAll();
+  }
+
+  // --- UTILS ---
+  function formatInterval(seconds) {
+    if (seconds < 60) return `${seconds}s`;
+    if (seconds < 3600) return `${Math.round(seconds / 60)}m`;
+    return `${Math.round(seconds / 3600)}h`;
+  }
+
+  function toast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = type;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 3000);
+  }
+
+  // Hide target field initially if not http_ping
+  toggleTarget();
+</script>
+</body>
+</html>
